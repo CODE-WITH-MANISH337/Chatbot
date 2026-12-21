@@ -8,6 +8,7 @@ from langchain_core.output_parsers import StrOutputParser
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph.message import add_messages
 
+
 load_dotenv()
 
 parser=StrOutputParser()
@@ -34,9 +35,6 @@ graph.add_edge(START,"chat_node")
 graph.add_edge("chat_node",END)
 
 chatbot=graph.compile(checkpointer=checkpoint)
-for message_chunk, metadata in chatbot.stream(
-                {'message': [HumanMessage(content="what is capital of india ")]},
-                config= {'configurable': {'thread_id': 'thread-1'}},
-                stream_mode= 'messages'
-):
-    print(message_chunk.content, end="", flush=True)
+
+
+    
