@@ -38,6 +38,8 @@ add_thread(st.session_state['thread_id'])
 st.sidebar.title("chabot")
 if st.sidebar.button("New Chat"):
      reset_chat()
+
+     
 st.sidebar.header("My Conversation")
 for id in st.session_state['chat_thread'][::-1]:
      if st.sidebar.button(id):
@@ -63,7 +65,12 @@ for message in st.session_state['message_history']:
         st.text(message['content'])
 
 # ****************************input************************************************
-CONFIG={"configurable":{"thread_id":st.session_state['thread_id']}}
+CONFIG={"configurable":{"thread_id":st.session_state['thread_id']},
+        "metadata":{
+             "thread_id":st.session_state['thread_id']
+        },
+        "run_name":"chat_turn"
+        }
 
 user_input=st.chat_input("Enter a Prompt ")
 
