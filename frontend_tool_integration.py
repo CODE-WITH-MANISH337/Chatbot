@@ -1,6 +1,6 @@
 import streamlit as st 
 from backend_chatbot_tools import chatbot,retrive_all_threads ,delete_chat
-from langchain_core.messages import HumanMessage , AIMessageChunk
+from langchain_core.messages import HumanMessage , AIMessageChunk , ToolMessage
 import uuid
 
 #==================================================Utility Fn =========================================
@@ -77,16 +77,36 @@ if user_input:
         st.session_state['message_history'].append({"role":"user","content":user_input})
 
     with st.chat_message("assistant"):
-        ai_message=st.write_stream(
-            message_chunk.content for message_chunk,metadata in chatbot.stream({
-                "messages":[HumanMessage(content=user_input)]
-            },
-            config=CONFIG,
-            stream_mode="messages"
+
+        status_holder={"box":None}
+        def ai_only_stream():
+            for message_chunk,metadata in chatbot.stream(
+                {"messages":[HumanMessage(content=user_input)]},
+                config=CONFIG,
+                stream_mode="messages"
+                ):
+
+                if isinstance(message_chunk,ToolMessage):
+                    tool_name=getattr(message_chunk,"name","tool")
+                    if status_holder['box'] is None:
+                        status_holder['box']=st.status(
+                            f" Using {tool_name} ...",expanded=True
+                        )
+                    else:
+                        status_holder['box'].update(
+                            label="f Using {tool_name} ...",
+                            expanded=True,
+                            state='running'
+                        )
+                if isinstance(message_chunk,AIMessageChunk):
+                    yield message_chunk.content
+        ai_messages=st.write(ai_only_stream())
+
+        if status_holder['box'] is not None:
+            status_holder['box'].update(
+                label="✅ Tool finished", state="complete", expanded=False
             )
-            if type(message_chunk) is AIMessageChunk and message_chunk.content
-        )
-        st.session_state['message_history'].append({"role":"assistant","content":ai_message})
+        st.session_state['message_history'].append({'role':"assistant","content":ai_messages})    
 
 
 

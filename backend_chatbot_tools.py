@@ -18,7 +18,7 @@ load_dotenv()
 llm=ChatGroq(model='openai/gpt-oss-20b')
 
 # ****************************************************Define Tool*****************************************
-search_tool=DuckDuckGoSearchRun()
+search_tool=DuckDuckGoSearchRun(region="us-en")
 
 @tool
 def calculator(first_num:float , second_num:float , operation:str) -> dict:
